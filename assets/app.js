@@ -42,7 +42,7 @@
     l._normTags = (l.tags || []).map(normalize);
     l._hayAll = normalize([
       l.title, l.abbr, l.number, l.type,
-      (l.tags || []).join(" "), l.summary, catLabel(l.category)
+      (l.tags || []).join(" "), l.summary, l.note, catLabel(l.category)
     ].join(" "));
   });
 
@@ -143,9 +143,11 @@
     statsBar.innerHTML =
       '<span class="stat"><strong>' + LAWS.length + "</strong> νομοθετήματα</span>" +
       '<span class="stat"><strong>' + CATEGORIES.length + "</strong> κατηγορίες δικαίου</span>" +
-      '<span class="stat">Σύνταγμα · Κώδικες · Νόμοι · Κανονισμοί ΕΕ</span>';
+      '<span class="stat">Σύνταγμα · Κώδικες · Νόμοι · Κανονισμοί ΕΕ</span>' +
+      (DATA.updated ? '<span class="stat stat--updated">Επικαιροποίηση: ' + esc(DATA.updated) + "</span>" : "");
     var fc = $("#footerCount");
-    if (fc) fc.textContent = LAWS.length + " νομοθετήματα σε " + CATEGORIES.length + " κατηγορίες";
+    if (fc) fc.textContent = LAWS.length + " νομοθετήματα σε " + CATEGORIES.length + " κατηγορίες" +
+      (DATA.updated ? " · Επικαιροποίηση " + DATA.updated : "");
   }
 
   var QUICK = ["Ποινικός Κώδικας", "Αστικός Κώδικας", "διαζύγιο", "ανώνυμη εταιρεία",
@@ -218,7 +220,15 @@
     catEl.addEventListener("keydown", function (e) { if (e.key === "Enter") setCategory(law.category); });
 
     node.querySelector(".law-card__title").innerHTML = highlight(law.title, terms);
-    node.querySelector(".law-card__summary").innerHTML = highlight(law.summary || "", terms);
+    var summaryEl = node.querySelector(".law-card__summary");
+    summaryEl.innerHTML = highlight(law.summary || "", terms);
+
+    if (law.note) {
+      var noteEl = document.createElement("p");
+      noteEl.className = "law-card__note";
+      noteEl.innerHTML = '<span class="law-card__note-label">Κατάσταση</span> ' + highlight(law.note, terms);
+      summaryEl.insertAdjacentElement("afterend", noteEl);
+    }
 
     var meta = node.querySelector(".law-card__meta");
     var bits = [];
